@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet">
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <title>常見問題</title>
+    <meta name="Description" content="">  
+</head>
+<style>
+    .qa-item {
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    
+    .qa-item:hover {
+        background-color: #f8f9fa;
+    }
+</style>
+
+<body class="body-flex">
+
+    <div id="common">
+        <navbar-section></navbar-section>
+    </div>
+    <div class="mt-3 px-5 container " style="height:150px;"></div>
+    
+    <section>
+        <div class="row">
+            <div class="col-lg-3">
+                <div class="row">
+                    <div class="col-12 text-center py-3">
+                        <a class="nav-link2" href="deal.html">交易說明</a>
+                    </div>
+                    <div class="col-12 text-center py-3">
+                        <a class="color_1 a-none font-bold-black font-24" href="qa.html">常見問題</a>
+                    </div>
+                    <div class="col-12 text-center py-3">
+                        <a class="nav-link2" href="contact.html">聯絡我們</a>
+                    </div>
+                    <div class="col-12 text-center py-3">
+                        <a class="nav-link2" href="service.html">服務條款</a>
+                    </div>
+                    <div class="col-12 text-center py-3">
+                        <a class="nav-link2" href="privacy.html">隱私權政策</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-7">
+                <div class="container">
+                    <h2 class="font-bold-black">常見問題</h2>
+                    <hr>
+                    
+                    <!-- FAQ 列表容器 -->
+                    <div id="qa_list">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">載入中...</span>
+                            </div>
+                            <p class="mt-3 text-muted">載入常見問題中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script>
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+        // 切換顯示/隱藏答案
+        function dropdown(key) {
+            $(".ans_" + key).toggleClass("d-none");
+        }
+
+        // 載入 FAQ 資料
+        $.ajax({
+            url: '/faqs/',
+            method: 'GET',
+            dataType: 'json',
+            success: (data) => {
+                console.log('FAQ 回應：', data);
+                
+                if (data.data && Array.isArray(data.data) && data.data.length > 0) {
+                    let html = '';
+                    
+                    data.data.forEach((item, key) => {
+                        html += `
+                            <div class="row ms-1 border mb-3 qa-item" onclick="dropdown(${key})">
+                                <div class="col-12 d-flex py-3">
+                                    <div class="font-bold-black font-20 d-flex align-items-center">
+                                        <i class="bi bi-question-circle me-2 text-primary"></i>
+                                        ${item.question}
+                                    </div>
+                                    <div class="ms-auto font-bold-black">
+                                        <img class="ans_${key} img-fluid" src="/public/img/btn_dropdown.png" alt="展開">
+                                        <img class="ans_${key} img-fluid d-none" src="/public/img/btn_dropup.png" alt="收起">
+                                    </div>
+                                </div>
+                                
+                                <div class="ans_${key} col-12 d-none animate__animated animate__fadeIn">
+                                    <hr>
+                                    <div class="font-18 mb-3" style="white-space: pre-line">${item.answer}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    $("#qa_list").html(html);
+                } else {
+                    $("#qa_list").html('<p class="text-center text-muted">目前沒有常見問題</p>');
+                }
+            },
+            error: (xhr) => {
+                console.error('載入 FAQ 失敗：', xhr.responseText);
+                $("#qa_list").html('<p class="text-center text-danger">載入失敗，請重新整理頁面</p>');
+            }
+        });
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+
+</body>
+
+</html>

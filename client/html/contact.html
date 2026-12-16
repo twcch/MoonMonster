@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+     <title>聯絡我們</title>
+    <meta name="Description" content="">   
+</head>
+<style>
+
+
+</style>
+
+<body class="body-flex">
+
+    <div id="common">
+        <navbar-section></navbar-section>
+    </div>
+    <div class="mt-3 px-5 container " style="height:150px;"></div>
+    <section >
+        <div class="row">
+            <div class="col-lg-3">
+
+                <div class="row">
+                    <div class="col-12  text-center py-3">
+                        <a class="nav-link2" href="deal.html">交易說明</a>
+                    </div>
+                    <div class="col-12  text-center py-3">
+                        <a class="nav-link2 " href="qa.html">常見問題</a>
+                    </div>
+                    <div class="col-12  text-center py-3">
+                        <a class="color_1 a-none font-bold-black font-24" href="contact.html">聯絡我們</a>
+                    </div>
+                    <div class="col-12  text-center py-3">
+                        <a class="nav-link2" href="service.html">服務條款</a>
+                    </div>
+                    <div class="col-12  text-center py-3">
+                        <a class="nav-link2" href="privacy.html">隱私權政策</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="container" >
+                    <h2 class="font-bold-black ">聯絡我們</h2>
+                    <hr>
+                    <div>
+                        <div class="row">
+                            <div id="contact" class="col-12 font-bold-black font-18" style="white-space: pre-line">
+                                
+                            </div>
+                            
+                            <div id="contact_line" class="col-md-4 mt-5">
+                            </div>
+                        </div>
+                        
+                    </div>
+
+                   
+                    
+
+
+
+                </div>
+            </div>
+
+
+        </div>
+
+
+
+
+
+
+
+
+
+    </section>
+
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+
+
+
+
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+        $.ajax({
+            url: '/site-settings',
+            method: 'GET',
+            dataType: 'json',
+            success: (data) => {
+                let contact="連絡電話:"+data.data.contact_phone+"\n\n"+"客服信箱:"+data.data.contact_email
+                $("#contact").text(contact)
+
+                let contact_line='<p class="font-bold-black font-18">LINE客服</p><img src="/public/site/line_qrcode.png">'
+                $("#contact_line").html(contact_line)
+                
+            },
+            error: (xhr) => {
+                console.error(xhr.responseText)
+            }
+        })
+
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+
+</body>
+
+</html>

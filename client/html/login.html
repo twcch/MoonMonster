@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <title>會員登入</title>
+    <meta name="Description" content="">  
+</head>
+<style>
+
+</style>
+
+<body class="body-flex">
+    <div id="common">
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+
+
+    <div class="mt-3 px-5 container " style="height:150px;">
+
+    </div>
+
+
+
+    <section id="login">
+
+        <div class="container">
+            <div class="row ">
+                <div class="col-lg-3">
+                    <h1 class="font-bold-black mb-3">會員登入</h1>
+                    <div class="font-bold-black">
+
+                    </div>
+                    <div class="mt-5">
+                        <span class="font-bold-black">還不是會員?</span>
+                        <a class="font-bold-black" href="register.html">立即註冊</a>
+                    </div>
+                </div>
+                <div class="col-lg-1 border-start border-dark"></div>
+                <div class="col-lg-4">
+
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="mail">帳號</label>
+                        <input class="form-control" type="text" id="mail" name="mail" placeholder="請輸入帳號">
+                    </div>
+
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="password">密碼</label>
+                        <input class="form-control" type="password" id="password" name="password" placeholder="請輸入密碼">
+                    </div>
+                    <div class="text-end font-bold-black  font-20">
+                        <a class="a-none text-dark" href="javascript:void(0)" onclick="forget()">忘記密碼?</a>
+                    </div>
+
+
+                    <button class="mt-3 text-light btn" style="background: black; width: 50%;"
+                        onclick="user_login()">立即登入</button>
+
+
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="overlay forget_pwd d-none">
+        <div class="bg-light rounded-4 w-25 d-flex px-5 py-3 p-center">
+
+            <i class="fa-regular fa-user display-1 " style="color: #45BF3F"></i>
+            <div class="mt-2 ms-3">
+                <div class="font-bold-black font-20">請聯絡官方line</div>
+                <a class="btn position-absolute top-0 end-0" href="#" onclick="loging_ok()">X</a>
+            </div>
+
+        </div>
+
+
+    </div>
+
+    <div class="overlay d-none" onclick="loging_ok()">
+        <div class="bg-light rounded-4 w-25 d-flex px-5 py-3 p-center">
+            <i class="bi bi-check-circle display-1 " style="color: #45BF3F"></i>
+            <div class="mt-2 ms-3">
+                <div class="font-bold-black font-20">註冊成功</div>
+                歡迎加入【玥球人玩具】會員<br>
+                一起展開收藏冒險！
+            </div>
+        </div>
+    </div>
+
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const q = urlParams.get('q');
+        if (q) {
+            $(".overlay").removeClass("d-none");
+        }
+
+        function forget() {
+            $(".forget_pwd").removeClass("d-none");
+        }
+        function user_login() {
+
+
+            let username = $("#mail").val();
+            let password = $("#password").val();
+            //登入驗證，取得u_id
+            $.ajax({
+                url: 'users/login/',
+                method: 'POST',
+                contentType: 'application/json',  // 送 JSON
+                data: JSON.stringify({
+                    username: username,
+                    password: password
+                }),
+                dataType: 'json',
+                success: function (data) {
+                    //console.log('成功：', data);
+                    if (data.message=='Login successful') {
+
+                        u_name=data.data.first_name+data.data.last_name;
+                        u_coin = data.data.point;
+                        let u_id=data.data.id;
+                        //放入cookie
+                        window.setCookie("login", 1);
+                        window.setCookie("u_id", u_id);
+                        //location.reload()
+                        alert("登入成功");
+                        window.location.href = "member_manager.html";
+                        
+                    } else {
+                        alert("帳號或密碼錯誤")
+                    }
+
+                },
+                error: function (xhr, status, err) {
+                    //console.error('錯誤：', xhr.responseText);
+                    alert("帳號或密碼錯誤")
+                }
+            });
+
+
+        }
+        function loging_ok() {
+            $(".overlay").addClass("d-none");
+
+        }
+
+
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <title>會員註冊</title>
+    <meta name="Description" content="">  
+</head>
+<style>
+    .btn-blue-light {
+        background: #0ABFD2;
+        color: white;
+    }
+
+    .btn-blue-light:hover {
+        background: #0ABFD2;
+        color: white;
+    }
+</style>
+
+<body class="body-flex">
+    <div id="common">
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+
+
+    <div class="mt-3 px-5 container " style="height:150px;">
+
+    </div>
+
+
+
+    <section id="register" class="wrap">
+
+        <div class="container">
+            <div class="row ">
+                <div class="col-lg-4">
+                    <h1 class="font-bold-black mb-3">註冊新會員</h1>
+                    <div class="font-bold-black">
+                        為避免造成您的商品寄送權益<br>
+                        請務必如實填寫會員資料
+                    </div>
+                    <div class="mt-5">
+                        <span class="font-bold-black">已有會員?</span>
+                        <a  class="font-bold-black" href="login.html">立即登入</a>
+                    </div>
+                </div>
+                <div class="col-lg-1 border-start border-dark"></div>
+                <div class="col-lg-7 text-start">
+                    <div >
+                        <label class="form-label font-bold-black" for="last_name">姓氏</label>
+                        <input class="form-control" type="text" id="last_name" name="last_name" placeholder="請輸入姓氏">
+                    </div>
+                    <div >
+                        <label class="form-label font-bold-black" for="first_name">名字</label>
+                        <input class="form-control" type="text" id="first_name" name="first_name" placeholder="請輸入名字">
+                    </div>
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="phone_number">手機</label>
+                        <input class="form-control" type="text" id="phone_number" name="phone_number" placeholder="請輸入手機號碼">
+                    </div>
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="email">E-mail</label>
+                        <input class="form-control" type="text" id="email" name="email" placeholder="請輸入電子信箱">
+                    </div>
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="address">地址</label>
+                        <input class="form-control" type="text" id="address" name="address" placeholder="請輸入地址">
+                    </div>
+
+                     <div>
+                        <label class="form-label font-bold-black mt-3" for="username">帳號</label>
+                        <input class="form-control" type="text" id="username" name="username" placeholder="請輸入帳號">
+                    </div>
+                  
+                    
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="password">密碼</label>
+                        <input class="form-control" type="password" id="password" name="password" placeholder="請輸入密碼">
+                    </div>
+
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="password_check">確認密碼</label>
+                        <input class="form-control" type="password" id="password_check" name="password_check"
+                            placeholder="請再次輸入密碼">
+                    </div>
+                    <div class="form-check mt-3">
+                        <input class="form-check-input" type="checkbox" value="" id="agree">
+                        <label class="form-check-label font-bold-black font-20" for="agree">
+                            我同意玥球人玩具
+                            <a class="a-none color_1" href="service.html">客戶服務條款</a>
+                            與
+                            <a class="a-none color_1" href="privacy.html">客戶隱私權政策</a>
+                        </label>
+                    </div>
+                    <button class="mt-3 text-light btn" style="background: black; width: 30%; " onclick="register()">立即註冊</button>
+                   
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+    </section>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+
+
+    </div>
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+    <script src="/client/js/vue_member.js"></script>
+    <script>
+   
+
+        function register(){
+            const username=$("#username").val();
+            const password=$("#password").val();
+            const password_check=$("#password_check").val();
+            const email=$("#email").val();
+            const phone_number=$("#phone_number").val();
+            const first_name=$("#first_name").val();
+            const last_name=$("#last_name").val();
+            const address=$("#address").val();
+            const agree=$("#agree").is(":checked");
+            if(username=="" || password=="" || email=="" || phone_number=="" || first_name=="" || last_name=="" || address==""){
+                alert("所有欄位皆為必填")
+            }else if(agree!=1){
+                alert("客戶服務條款與客戶隱私權政策，若不同意則無法註冊")
+            }else{
+                $.ajax({
+                url: 'users/register/',
+                method: 'POST',
+                contentType: 'application/json',  // 送 JSON
+                data: JSON.stringify({
+                    username: username,
+                    password: password,
+                    email:email,
+                    phone_number:phone_number,
+                    first_name:first_name,
+                    last_name:last_name,
+                    address:address
+
+                }),
+                dataType: 'json',
+                success: function (data) {
+                    //console.log('成功：', data);
+                    window.location.href = "login.html?q=1";
+
+                },
+                error: function (xhr, status, err) {
+                    //console.error('錯誤：', xhr);
+                    if(xhr.responseJSON.error=="Username already exists"){
+                        alert("此帳號已註冊")
+                    }      
+                }
+            });
+            
+        }
+
+            }
+            
+
+            
+
+
+    </script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>

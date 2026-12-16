@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+
+
+    <title>一般商品-商品頁</title>
+    <meta name="Description" content="">
+</head>
+<style>
+
+</style>
+
+<body class="body-flex">
+    <div id="common" v-cloak>
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+
+
+    <div class="mt-3 px-5 container " style="height:150px;">
+
+    </div>
+    <div class="mt-3 mb-3 px-5  ">
+        <a class=" font-bold-black font-18" href="index.html">首頁 </a>
+        >
+        <a class="a-none font-bold-black font-18" href="index.html">一般商品 </a>
+        >
+        <span class="a-none font-bold-black font-18">商品頁</span>
+
+    </div>
+
+
+    <section id="detail" v-cloak>
+        {% verbatim %}
+        <div class="row  px-lg-5">
+            <!-- 顯示主圖片 -->
+            <div class="col-xl-5 col-lg-5 col-md-5 text-center  ">
+                <!--第一張圖-->
+                <div class="col-md-12 mb-3 position-relative ">
+                    <img class="img-fluid  img-thumbnail zoom_all " :src="img_first" :data-zoom-image="img_first"
+                        id="prod_detail_image_main" style="width: 70%;">
+
+                    <button class="font-28 position-absolute top-50 start-0" onclick="prevSlide()"
+                        style="background-color: rgba(0,0,0,0); border:none;">❮</button>
+                    <button class="font-28 position-absolute top-50 end-0" onclick="nextSlide()"
+                        style="background-color: rgba(0,0,0,0); border:none; ">❯</button>
+                </div>
+
+
+                <!-- 顯示所有圖片(小) -->
+                <div class="row">
+                    <div v-for="item in imgs" class="col-xl-3">
+                        <img class="img-fluid img-thumbnail img-slie" :src="item" onclick="updateMainImage(this)">
+                    </div>
+
+                </div>
+
+
+
+            </div>
+            <div class="col-md-7 my-1 px-5">
+
+
+                <div class="row mb-5">
+                    <div class="col-12 font-bold-black font-20 ms-1"> {{pd_tile}} </div>
+                    <div class="mt-3 price">{{pd_price1}}</div>
+                    <div class="font-20 text-decoration-line-through text-gray">{{pd_price2}}</div>
+                    <div class="col-12 font-bold-black font-20 mt-5 ms-1">數量</div>
+                    <div class="col-xl-4 ">
+                        <div class="row px-3">
+                            <button class=" col-xl-2 border rounded-start font-bold-black font-28"
+                                style="height: 60px; background-color: transparent;" onclick="minus()">-</button>
+
+                            <input type="text" value="1" id="num" name="num"
+                                class="col-xl-8 border text-center font-bold-black font-20" style="height: 60px;">
+                            <button class=" col-xl-2 border rounded-end font-bold-black font-28"
+                                style="height: 60px; background-color: transparent;" onclick="plus()">＋</button>
+                        </div>
+                    </div>
+                    <div class="row">
+
+                        <div class="col-lg-4 mt-3">
+                            <div class="cart_btn text-center  d-flex align-items-center justify-content-center rounded"
+                                @click="cart(1)">
+                                加入購物車</div>
+                        </div>
+                        <div class="col-lg-4 mt-3">
+                            <div class="buy_btn text-center  d-flex align-items-center justify-content-center rounded"
+                            @click="cart(0)">
+                                立即購買
+                            </div>
+                        </div>
+
+
+                    </div>
+                </div>
+                <hr>
+                <div class="mt-5 font-20 font-bold-black" style="white-space: pre-line">
+                    {{content}}
+                </div>
+                <div class="mt-5 mb-3 btn font-18 font-bold-black" style="background: #CCCCCC;">注意事項</div>
+                <div class=" font-20 font-bold-black" style="white-space: pre-line">
+                    {{notes}}
+                </div>
+
+            </div>
+        </div>
+        <div class="mt-5 px-5">
+            <h2> 詳細說明</h2>
+            <hr>
+            <div class="font-20 font-bold-black" style="white-space: pre-line">
+                {{description}}
+            </div>
+            <div class="row">
+                
+                <div class="col-12 mt-5">
+                    <div class="text-center">
+                        <img class="img-fluid" :src="note_img">
+                    </div>
+                </div>
+                
+
+                <div v-for="item in imgs" class="col-12 mt-5">
+                    <div class="text-center">
+                        <img class="img-fluid" :src="item">
+                    </div>
+                </div>
+                
+                <div class="col-12 mt-5">
+                    <div class="text-center">
+                        <img class="img-fluid" :src="order_img">
+                    </div>
+                </div>
+                
+
+            </div>
+
+        </div>
+
+
+
+
+        {% endverbatim %}
+    </section>
+    <div class="wrap"></div>
+    <div id="footer" v-cloak>
+        <footer-section></footer-section>
+    </div>
+
+
+
+    </div>
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+    <script src="/client/js/vue_member.js"></script>
+    <script>
+        /*
+         const imgs=["pd01.jpg","pd02.jpg","pd03.jpg","pd04.jpg"];
+         const img_first=imgs[0];
+         const pd_tile="【預購】VPBP-021 馴龍高手系列 掌心儲金公仔 沒牙款";
+         const pd_price1="$11,760";
+         const pd_price2="$15,400";
+         const content="付款方式 : 信用卡(一次付清) / LINE Pay / Apple Pay / 悠遊付 / ATM付款 \n\n運送方式\n\n商品編號 0003234 \n\n商品規格 約L10.6 x W14.9 x H12.4 cm";
+         const notice="※ 包裹開箱前務必全程錄影開箱過程。\n※ 如遇商品問題需請協助提供開箱影片。\n建議售價：1,199元\n參考預購價：1,079元\n預計發貨日：2025年第四季\n實際發貨日需依原廠發貨為主";
+         const detail_notice="《馴龍高手》超人氣角色「沒牙」兇萌登場！\n 野獸國掌心級「Vinyl Piggy Bank」系列再推全新作品，首發便是《馴龍高手》中備受喜愛的夜煞「無牙」！\n 這次帥氣英勇的牠化身Q版造型存錢筒，以兇萌神態成為你日常的儲金好夥伴。";
+         */
+        const params = new URLSearchParams(window.location.search)
+        const id = params.get('id')
+        let maxCount = 0; // 商品最大可購買數量
+        const slides = []
+        //物件
+        const pd = {
+            data() {
+                return {
+                    imgs: [],
+                    img_first: "",
+                    pd_tile: "",
+                    pd_price1: "",
+                    pd_price2: "",
+                    description: "",
+                    notes:"",
+                    note_img:"",
+                    order_img:""
+                }
+            },
+            mounted() {
+                $.ajax({
+                    url: '/products/' + id,
+                    method: 'GET',
+                    dataType: 'json',
+                    success: (data) => {
+                        this.img_first = data.data.image_1;
+                        for (i = 1; i < 11; i++) {
+                            let n = "image_" + i;
+                            if (data.data[n] != null) {
+                                
+                                this.imgs.push(data.data[n]);
+                                slides.push(data.data[n]);
+                            }
+
+                        }
+                        this.pd_tile = data.data.product_name
+                        this.pd_price1 = "$" + this.formatMoney(data.data.price)
+                        if (data.data.price_ori != null) {
+                            this.pd_price2 = "$" + this.formatMoney(data.data.price_ori)
+                        }
+
+                        this.description = data.data.description
+                        maxCount = data.data.count
+
+
+                        //console.log(data)
+                    },
+                    error: (xhr) => {
+                        console.error(xhr.responseText)
+                    }
+                })
+                $.ajax({
+                    url: '/site-settings',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: (data) => {
+                        //console.log(data)
+                        this.notes=data.data.g_things_to_notes //注意事項 
+                        this.note_img=data.data.g_things_to_notes_img //注意事項圖片 
+                        this.order_img=data.data.g_order_ins_img //下單須知圖片 
+                    },
+                    error: (xhr) => {
+                        console.error(xhr.responseText)
+                    }
+                })
+
+            },
+            methods: {
+                formatMoney(value) {
+                    if (!value && value !== 0) return '';
+                    return Number(value).toLocaleString();
+                },
+                cart(t) {
+                    const uid = window.getCookie('u_id');
+                    if (!uid) {
+                        alert("請先登入");
+                        return;
+                    }
+
+                    const num = Number($("#num").val());
+                    const p_id = id; 
+
+                    const cart_id = `cart_${uid}`;
+                    let cart = JSON.parse(localStorage.getItem(cart_id)) || {
+                        user_id: uid,
+                        items: []
+                    };
+
+                    const item = cart.items.find(i => i.product_id === p_id);
+
+                    if (item) {
+                        item.quantity += num; // 已存在 → 加數量
+                    } else {
+                        cart.items.push({ product_id: p_id, quantity: num }); // 新商品 → push
+                    }
+
+                    // 統一存回 localStorage
+                    localStorage.setItem(cart_id, JSON.stringify(cart));
+
+                    
+                    if(Number(t)){
+                        alert("成功加入購物車");
+                        location.reload()
+                    }else{
+                        location.href="cart.html"
+                    }
+                    
+                    //console.log("購物車目前內容：", JSON.parse(localStorage.getItem(cart_id)));
+                },
+                
+            }
+        }
+        //產生物件，掛載至app
+        Vue.createApp(pd).mount("#detail")
+
+        const mainImage = document.getElementById('prod_detail_image_main');
+        let currentIndex = 0;
+        updateMainImage(slides[currentIndex]);
+
+        function updateMainImage(imgElement) {
+            var mainImage = document.getElementById('prod_detail_image_main');
+
+            mainImage.src = imgElement.src;
+        }
+
+
+
+        function nextSlide() {
+
+            currentIndex = (currentIndex + 1) % slides.length;
+
+            updateMainImage(slides[currentIndex]);
+        }
+
+        function prevSlide() {
+            currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+            updateMainImage(slides[currentIndex]);
+
+        }
+
+        function plus() {
+            let num = $("#num").val();
+            num = parseInt(num);
+            if (num >= maxCount) {
+                alert("已達商品庫存上限 (" + maxCount + ")");
+                return;
+            }
+            $("#num").val(num + 1);
+        }
+
+        function minus() {
+            let num = $("#num").val();
+            num = parseInt(num);
+            num = num - 1;
+            if (num < 1) {
+                alert("不可小於1");
+            } else {
+                $("#num").val(num);
+            }
+
+        }
+
+        /*function cart() {
+            alert("123")
+        }*/
+    </script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>

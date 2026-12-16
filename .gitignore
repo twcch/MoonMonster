@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local settings and data
+.env
+*.sqlite3
+*.log
+
+# collectstatic output
+server/staticfiles/
+
+# Editors
+.idea/
+.vscode/
+.github/modernize/

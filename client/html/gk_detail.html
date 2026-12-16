@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <title>GK一番賞-商品頁</title>
+    <meta name="Description" content="">
+</head>
+<style>
+    .inline-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 12px;
+    }
+
+    .inline-list li::after {
+        content: "|";
+        margin-left: 8px;
+        color: #999;
+    }
+
+    /* 最後一個不要分隔符 */
+    .inline-list li:last-child::after {
+        content: "";
+    }
+
+
+    .card-top {
+        padding: 10px 20px;
+        border-top-left-radius: 20px;
+        border-top-right-radius: 20px;
+    }
+
+    .card-bottom {
+        padding: 10px 20px;
+        border-bottom-left-radius: 20px;
+        border-bottom-right-radius: 20px;
+    }
+</style>
+
+
+
+
+
+<body>
+
+    <div id="common" v-cloak>
+        <navbar-section></navbar-section>
+
+        <fixed-section></fixed-section>
+    </div>
+
+
+
+    <div class="mt-3" style="height:150px;">
+
+    </div>
+
+
+    {% verbatim %}
+    <section id="detail" class="container" v-cloak>
+        <div class="mt-3 mb-3">
+            <a class=" font-bold-black font-18" href="index.html">首頁 </a>
+            >
+            <a class="font-bold-black font-18" href="index.html">GK一番賞 </a>
+            >
+            <span class="font-bold-black font-18">商品頁</span>
+
+        </div>
+        <div>
+            <div class="overlay d-none" @click="close()">
+                <div class="w-25 p-center">
+                    <div class="font-bold-black text-light text-center font-28">{{show_title}}賞</div>
+                    <div class="font-bold-black text-light text-center font-28">目前機率 {{show_chance_now}}%</div>
+                    <img class="img-fluid" :src="show_img">
+                    <div class="font-bold-black text-light text-center font-28">X{{show_remain}}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row  px-lg-5 ">
+            <div class="col-md-5 my-1  text-center">
+                <img class="img-fluid" :src="img">
+            </div>
+
+            <div class="col-md-6 my-1 ">
+
+                <div class="row mb-5">
+                    <div class="col-12 font-bold-black font-20 ms-1">{{product_name}}</div>
+                    <div class="col-12 ms-1 mt-3">
+                        <ul class="inline-list">
+                            <li v-for="(item,key) in link_list">
+                                <a class="a-none font-bold-black font-18 " :href="item.link">{{item.title}} </a> 
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-lg-6 mt-5">
+                        <span class="text-decoration-line-through text-gray">{{price_ori}}</span>
+                        <span class="font-bold-black display-5 text-danger">{{price}}</span>
+                        <i class="fa-solid fa-coins"></i>
+                        <span class="font-bold-black ">/抽</span>
+                    </div>
+                    <div class="col-lg-4  mt-5 ">
+                        <br>
+                        <span class="font-bold-black font-18 mt-5">
+                            剩餘抽數{{count}}抽
+                        </span>
+                    </div>
+                </div>
+                <hr>
+                <div class="font-bold-black font-18 text-center">
+                    ( 剩餘 {{count}}/ 總量{{count_ori}})
+                </div>
+                <div class="row">
+
+                    <div class="col-lg-4 mt-3">
+                        <div class="cart_btn text-center  d-flex align-items-center justify-content-center rounded"
+                            @click="draw_lottery(1)">
+                            單抽一次</div>
+                    </div>
+                    <div class="col-lg-4 mt-3">
+                        <div class="buy_btn text-center  d-flex align-items-center justify-content-center rounded"
+                            @click="draw_lottery(5)">
+                            五連抽
+                        </div>
+                    </div>
+                    <div class="col-lg-4 mt-3">
+                        <div class="buy_btn text-center  d-flex align-items-center justify-content-center rounded"
+                            @click="draw_lottery(10)">
+                            十連抽
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="mt-5 mb-3 btn font-18 font-bold-black" style="background: #CCCCCC;">注意事項</div>
+                <div class="mt-1 font-20 font-bold-black" style="white-space: pre-line">
+                    {{notes}}
+                </div>
+
+                <div class="mt-5 mb-3 btn font-18 font-bold-black" style="background: #CCCCCC;">下單前須知</div>
+                <div class="mt-1 font-20 font-bold-black" style="white-space: pre-line">
+                    {{order_ins}}
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h2 class="font-bold-black">賞品一覽</h2>
+            <hr>
+        </div>
+
+        <div class="row">
+            <div v-for="(item,key) in pd_list" class="col-lg-3" @click="open(key)">
+                <div class=" h-100 position-relative">
+                    <div v-if="item.remain ==0">
+                        <div class="position-absolute w-100 h-100"
+                            style="border-radius: 20px; background: #000 ;opacity:0.3;">
+                        </div>
+                        <div class="font-bold-black font-28 text-light p-center">已售完</div>
+                    </div>
+                    <div :class="item.tag_bg" class="card-top d-flex justify-content-between ">
+                        <span class="text-light font-bold-black font-24">
+                            {{item.name}}賞:{{item.remain}}/{{item.count}}
+                        </span>
+                        <span class="text-light font-bold-black font-18">
+                            機率
+                            <span class="text-light font-bold-black font-24">
+                                {{item.chance_now}}%
+                            </span>
+                        </span>
+                    </div>
+                    <div class="card-head border-start border-end">
+                        <img class="img-fluid" :src="item.img">
+                    </div>
+                    <div class="border card-bottom">
+                        <div class="font-bold-black text-center font-24">
+                            {{item.name}}賞
+
+                        </div>
+                        <div class=" text-center  mt-3">
+                            <span class="font-bold-black font-28 text-gray ">
+                                {{item.price}}
+
+                            </span>
+                            <span class="bg-gray p-1 rounded font-20 ms-2">
+                                <i class="fa-solid fa-coins text-light"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+    {% endverbatim %}
+    <div class="wrap"></div>
+    <div id="footer" v-cloak>
+        <footer-section></footer-section>
+    </div>
+
+
+
+    </div>
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+    <script src="/client/js/vue_member.js"></script>
+    <script>
+        const params = new URLSearchParams(window.location.search)
+        const id = params.get('id')
+        //物件
+        const link_list = [
+            { title: "商品說明", link: "#" },
+            { title: "商品一覽", link: "#" },
+            { title: "新手教學", link: "#" }
+        ];
+
+        const pd = {
+            data() {
+                return {
+                    product_name: "",
+                    price: "",
+                    price_ori: "",
+                    count: "",
+                    count_ori: "",
+                    jg_things_to_notes: "",
+                    jg_order_ins: "",
+                    img: "",
+                    pd_list: [],
+
+                    show_title: "",
+                    show_chance: "",
+                    show_chance_now: "",
+                    show_remain: "",
+                    show_img: "",
+
+                    order_ins: "",
+                    notes: ""
+                }
+            },
+            mounted() {
+                $.ajax({
+                    url: '/products/' + id,
+                    method: 'GET',
+                    dataType: 'json',
+                    success: (data) => {
+
+                        this.product_name = data.data.product_name
+                        this.count = data.data.count
+                        this.count_ori = data.data.count_ori
+                        this.img = data.data.image_1
+                        this.price = "$" + this.formatMoney(data.data.price)
+                        if (data.data.price_ori != null) {
+                            this.price_ori = "$" + this.formatMoney(data.data.price_ori)
+                        }
+
+                        let img_count = 1;
+                        Object.values(data.data.prizes).forEach(item => {
+
+                            if (item.name != null) {
+
+                                const remain = Object.entries(data.data.lottery_pool).filter(
+                                    ([key, value]) => key.includes(item.name) && value === false
+                                ).length
+                                item.remain = remain
+                                //原機率 數量/原總數
+                                item.chance = Math.round((item.count / this.count_ori) * 100)
+                                //現在機率 該賞剩餘數量/總剩餘數量
+                                item.chance_now = Math.round((item.remain / this.count) * 100)
+
+                                if (img_count == 1) {
+                                    item.tag_bg = "bg-red"
+                                } else if (img_count == 2) {
+                                    item.tag_bg = "bg-orange"
+                                } else {
+                                    item.tag_bg = "bg-yellow"
+                                }
+
+                                let n = "image_" + img_count;
+                                item.img = data.data[n]
+                                img_count++
+                                this.pd_list.push(item)
+                            }
+
+                        });
+                        //console.log(pd_list)
+
+
+                    },
+                    error: (xhr) => {
+                        console.error(xhr.responseText)
+                    }
+                })
+                $.ajax({
+                    url: '/site-settings',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: (data) => {
+                        //console.log(data)
+                        this.notes = data.data.gk_things_to_notes //注意事項 
+                        this.order_ins = data.data.gk_order_ins //下單須知
+                    },
+                    error: (xhr) => {
+                        console.error(xhr.responseText)
+                    }
+                })
+
+            },
+            methods: {
+                open(key) {
+
+                    if (window.innerWidth > 992) {  // 例如大於 992px 才執行
+                        this.show_title = this.pd_list[key].name;
+                        this.show_chance_now = this.pd_list[key].chance_now;
+                        this.show_remain = this.pd_list[key].remain;
+                        this.show_img = this.pd_list[key].img
+                        $(".overlay").removeClass("d-none");
+                    }
+
+
+                },
+                close() {
+                    this.show_title = "";
+                    this.show_chance_now = "";
+                    this.show_remain = "";
+                    this.show_img = "";
+                    $(".overlay").addClass("d-none");
+                },
+                formatMoney(value) {
+                    if (!value && value !== 0) return '';
+                    return Number(value).toLocaleString();
+                },
+                draw_lottery(count) {
+                    const loginStatus = window.getCookie("login");
+                    const uid = window.getCookie('u_id');
+
+                    // ✅ 前端檢核剩餘數量
+                    if (this.count <= 0) {
+                        alert("獎池已抽完");
+                        return;
+                    }
+                    if (count > this.count) {
+                        alert("剩餘抽數不足，目前僅剩 " + this.count + " 抽");
+                        return;
+                    }
+
+                    if (loginStatus == "1") {
+                        $.ajax({
+                            url: '/products/draw_lottery/',
+                            method: 'POST',
+                            contentType: 'application/json',  // 送 JSON
+                            data: JSON.stringify({
+                                "user_id": uid,
+                                "product_id": id,
+                                "draw_count": count
+                            }),
+                            success: (data) => {
+                                let text = "恭喜你抽中:\n"
+                                let count = 1
+                                data.data.drawn.forEach(item => {
+                                    text += count + "." + item.prize_name + "\n"
+                                    count++
+                                });
+                                alert(text)
+                                location.reload()
+
+                            },
+                            error: (xhr) => {
+                                console.error(xhr.responseText)
+                                if (xhr.responseJSON && xhr.responseJSON.error) {
+                                    if (xhr.responseJSON.error == "Insufficient product count") {
+                                        alert("獎池已抽完")
+                                    } else if (xhr.responseJSON.error === "Insufficient points") {
+                                        alert("點數不足")
+                                    } else if (xhr.responseJSON.error === "No remaining items to draw") {
+                                        alert("已無剩餘獎品可抽")
+                                    } else {
+                                        alert("抽獎失敗：" + xhr.responseJSON.error)
+                                    }
+                                } else {
+                                    alert("抽獎失敗，請稍後再試")
+                                }
+                            }
+                        })
+                    }
+
+                }
+            }
+        }
+
+        //產生物件，掛載至app
+        Vue.createApp(pd).mount("#detail")
+
+    </script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>

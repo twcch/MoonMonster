@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <title>日本一番賞</title>
+    <meta name="Description" content="">
+</head>
+<style>
+
+</style>
+
+<body class="body-flex">
+    <div id="common" v-cloak>
+        <navbar-section></navbar-section>
+        <banner-section></banner-section>
+        <div class="container mt-5">
+            <a class=" font-bold-black font-20" href="#">首頁</a>
+            <span class=" font-bold-black font-20">> 日本一番賞</span>
+        </div>
+        <fixed-section></fixed-section>
+    </div>
+    <div id="carasol"></div>
+    {% verbatim %}
+    <section id="japan" class="mt-5 container" v-cloak>
+
+        <div class="row ">
+            <h2 class="font-28 font-bold-black d-flex align-items-center">
+                <img class="img-fluid me-3" src="/public/img/icon_moon.png" alt="">
+                日本一番賞
+            </h2>
+
+            <div class="mt-3">
+
+                <a class="font-20 font-bold-black a-none me-3 "
+                    :class="{'rounded-pill btn border-dark':item==current_type}" @click="type_change(item)"
+                    href="javascript:void(0)" v-for="(item,key) in type">{{item}}
+                </a>
+
+
+            </div>
+            <div class="col-lg-3 mt-5" v-for="(item,key) in type_filter">
+                <a :href="item.id" class="a-none ">
+                    <div class="card h-100 ">
+                        <div class="card-head position-relative">
+
+                            <div v-if="item.ad_title != 0" :class="item.tag_type"
+                                class="text-light font-20 font-weight-700 d-flex align-items-center">
+                                <img v-if="item.tag_type =='tag_red' " src="/public/img/icon_draw.png"
+                                    style="width: 40px; height: 40px;">
+                                {{item.count}} / {{item.count_ori}}
+                            </div>
+                            <img :src="item.image_1" class="card-img-top w-100 pd-size">
+
+                        </div>
+                        <div class="card-body ">
+                            <div class="card-text font-20 font-bold-black">
+                                {{item.product_name}}
+                            </div>
+                            <span class="mt-3 price">{{item.price}}</span>
+                            <span
+                                class="ms-3 mt-3 font-20 text-decoration-line-through text-gray">{{item.price_ori}}</span>
+                        </div>
+
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+    {% endverbatim %}
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+
+
+
+
+
+
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+    <script src="/client/js/vue_member.js"></script>
+    <script>
+
+        function formatMoney(value) {
+            if (!value && value !== 0) return '';
+            return Number(value).toLocaleString();
+        }
+
+        $.ajax({
+            url: '/products',
+            method: 'GET',
+            dataType: 'json',
+            success: (data) => {
+                data.data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+                let count = 0;
+                let carasols = [];
+                let title="新品推薦"
+                data.data.forEach(item => {
+                    if (item.is_recommended == "true" && item.product_type == "japan" && count < 9) {
+                        item.img = item.image_1;
+                        item.link = "jp_detail.html?id=" + item.id;
+                        item.ad_title=item.count+"/"+item.count_ori
+                        item.tag_type = "tag_red";
+                        item.price = item.price != null ? '$' + formatMoney(item.price) : '';
+                        item.price_ori = item.price_ori != null ? '$' + formatMoney(item.price_ori) : '';
+                        carasols.push(item);
+                        count++;
+                    }
+                });
+                
+                // 開始累加完整 HTML
+                let html = `
+<section class="photo-area mt-4 px-5 container position-relative">
+  <h2 class="font-28 font-bold-black align-center">
+    <img class="img-fluid me-3" src="/public/img/icon_moon.png" alt="">${title}
+  </h2>
+  <div class="activeys">
+    <div class="container-fluid pb-3">
+      <img class="img-fluid owl-prev-btn" src="/public/img/Path_1138.png" onclick="GoPrev()">
+      <img class="img-fluid owl-next-btn" src="/public/img/Path_1139.png" onclick="GoNext()">
+      <div class="owl-carousel owl-theme owltActivey mt-5">
+`;
+
+                carasols.forEach(item => {
+                    html += `
+<a href="${item.link}" class="a-none">
+  <div class="card">
+    <div class="card-head position-relative">
+      <div class="text-light font-20 font-weight-700 d-flex align-items-center ${item.ad_title!=null?item.tag_type:''}">
+        ${(item.product_type === 'gk' || item.product_type === 'japan') ? '<img src="/public/img/icon_draw.png" style="width:40px;height:40px;">' : ''}
+        ${item.ad_title || ''}
+      </div>
+      <img src="${item.img}" class="card-img-top w-100 pd-size">
+    </div>
+    <div class="card-body">
+      <div class="card-text font-20 font-bold-black owl-title" style="height:60px;">
+        ${item.product_name}
+      </div>
+    </div>
+    <div class="ms-3">
+      <span class="price">${item.price}</span>
+      ${item.price_ori ? `<span class="ms-3 mt-3 font-20 text-decoration-line-through text-gray">${item.price_ori}</span>` : ''}
+      <div class="text-end" style="font-size:30px"><i class="bi bi-cart"></i></div>
+    </div>
+  </div>
+</a>
+`;
+                });
+
+                html += `
+      </div>
+      <noscript>
+        您的瀏覽器不支援JavaScript功能，若「活動花絮」輪播無法正常使用時，請開啟瀏覽器JavaScript狀態，謝謝！
+      </noscript>
+    </div>
+  </div>
+</section>
+`;
+
+                // 一次把完整 HTML 放入容器
+                $('#carasol').html(html);
+
+                // 初始化 OwlCarousel
+                $('.owltActivey').owlCarousel({
+                    loop: false,
+                    margin: 10,
+                    nav: false,
+                    dots: true,
+                    autoplay: false,
+                    autoplayTimeout: 2000,
+                    autoplayHoverPause: false,
+                    autoHeight: true,
+                    responsive: {
+                        0: {
+                            items: 1
+                        },
+                        1000: {
+                            items: 4
+                        }
+                    }
+                });
+            },
+            error: (xhr) => {
+                console.error(xhr.responseText);
+            }
+        });
+
+
+        //物件
+        const japan = {
+            data() {
+                return {
+                    type: ["全部"],
+                    list_japan: [],
+                    current_type: "全部",
+
+                }
+            },
+            mounted() {
+                $.ajax({
+                    url: '/products',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: (data) => {
+
+                        //排序 新->舊
+                        data.data.sort((a, b) => {
+                            return new Date(b.created_at) - new Date(a.created_at)
+                        })
+
+                        data.data.forEach(item => {
+                            //console.log(item)
+                            if (item.product_type == "japan") {
+
+                                item.id = "jp_detail.html?id=" + item.id;
+                                item.tag_type = "tag_red";
+                                item.price = item.price != null ? '$' + this.formatMoney(item.price) : '';
+                                item.price_ori = item.price_ori != null ? '$' + this.formatMoney(item.price_ori) : '';
+                                this.list_japan.push(item)
+
+                                this.type.push(item.jg_type)
+                            }
+
+                        });
+                    },
+                    error: (xhr) => {
+                        console.error(xhr.responseText)
+                    }
+                })
+
+            },
+            methods: {
+                type_change(type) {
+                    this.current_type = type
+                },
+                formatMoney(value) {
+                    if (!value && value !== 0) return '';
+                    return Number(value).toLocaleString();
+                },
+            },
+            computed: {
+                // 計算屬性先篩選好
+                type_filter() {
+                    if (this.current_type == "全部") {
+                        return this.list_japan
+                    } else {
+                        return this.list_japan.filter(
+                            (p) => p.jg_type === this.current_type
+                        );
+                    }
+                },
+
+            }
+        }
+
+        //產生物件，掛載至app
+        Vue.createApp(japan).mount("#japan")
+
+    </script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>

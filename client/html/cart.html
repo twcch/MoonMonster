@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <title>購物車</title>
+    <meta name="Description" content="">
+</head>
+<style>
+
+
+</style>
+
+<body>
+
+    <div class="row mt-3 border-bottom border-dark">
+        <div class="col-md-1"></div>
+        <div class="col-md-2">
+            <a href="index.html">
+                <img class="img-fluid " src="/public/img/logo.png" style="height: 100px;">
+            </a>
+
+        </div>
+        <div class="col-md-8">
+
+
+
+            <div class="row mt-5 ms-3">
+                <div class="col-4 ">
+                    <div class="d-flex align-items-center position-relative">
+                        <div class="" style="color:white;background: #000;width: 35px; height: 35px; border-radius: 50%;
+                    display: flex;align-items: center; justify-content: center;">1</div>
+                        <div class="font-bold-black" style="background-color:white;">我的購物車</div>
+                        <div class="d-none d-md-block"
+                            style="width:100%;height: 1px;background: #CCCCCC; position: absolute; right:0;z-index: -1;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 ">
+                    <div class="d-flex align-items-center position-relative">
+                        <div class="" style="color:white;background: #CCCCCC;width: 35px; height: 35px; border-radius: 50%;
+                    display: flex;align-items: center; justify-content: center;">2</div>
+                        <div class="font-bold-black" style="background-color:white;color: #CCCCCC;">配送與付款資訊</div>
+                        <div class="d-none d-md-block"
+                            style="width:100%;height: 1px;background: #CCCCCC; position: absolute; right:0;z-index: -1;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 ">
+                    <div class="d-flex align-items-center">
+                        <div class="" style="color:white;background: #CCCCCC;width: 35px; height: 35px; border-radius: 50%;
+                    display: flex;align-items: center; justify-content: center;">3</div>
+                        <div class="font-bold-black" style="color: #CCCCCC;">完成訂單</div>
+                    </div>
+                </div>
+
+            </div>
+
+
+
+        </div>
+
+
+
+
+    </div>
+    </div>
+    </div>
+    <div class="container" id="cart">
+        <div class="row">
+            <div class="col-md-7">
+                <!--foreach-->
+                {% verbatim %}
+                <div class="row mt-3" v-for="(item,key) in cart_list" v-cloak>
+                    <div class="col-md-12 border border-dark rounded">
+                        <div class="font-bold-black  my-2 ">
+                            {{item.title}}
+                        </div>
+
+                        <div class="row align-items-center border-top border-dark">
+                            <div class="col-md-4">
+                                <img class="img-fluid p-3" :src="item.img" style="height: 110px;">
+                            </div>
+                            <div class="col-md-2"></div>
+                            <div class="col-md-3">
+                                <div class="row">
+                                    <button class="col-3 border rounded-start font-bold-black font-20"
+                                        style=" background-color: transparent;" @click="minus(key)">-</button>
+
+                                    <input type="text" :value="item.quantity" id="num" name="num"
+                                        class="col-6 border text-center font-bold-black font-20">
+                                    <button class="col-3 border rounded-end font-bold-black font-20 "
+                                        style="background-color: transparent;" @click="plus(key)">+</button>
+
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 text-center">
+                                <span class="font-bold-black font-18 price">
+                                    ${{formatMoney(item.price)}}
+                                </span>
+                                <img class="img-fluid mb-2" src="/public/img/trash.png" @click="del(key)">
+
+                            </div>
+
+
+                        </div>
+                    </div>
+                </div>
+
+
+                <!--foreach-->
+            </div>
+            <div class="col-1"></div>
+            <div class="col-md-4 ">
+                <div class=" mt-4">
+
+                    <div class="row border border-dark rounded font-bold-black">
+                        <div class="col-md-4 text-center mt-3  font-20">商品總價</div>
+                        <div class="col-md-4 text-center ms-auto mt-3  font-20">${{total}}</div>
+                        <div class="col-md-12 text-center border-top border-dark mt-5">
+                            <a href="cart2.html" class="border-0 btn btn-orange my-3" style="width: 80%;">下一步</a>
+                        </div>
+                        {% endverbatim %}
+
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+
+
+
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+        const cart = {
+            data() {
+                return {
+                    cart_list: [],
+                    total: 0,
+                }
+            },
+            mounted() {
+                const uid = window.getCookie('u_id');
+                if(!uid){
+                    alert("請先登入")
+                    window.location.href="login.html"
+                }
+                const cart_id = `cart_${uid}`;
+
+                let cart_list = JSON.parse(localStorage.getItem(cart_id)).items
+
+                if(cart_list.length==0){
+                    alert("目前無商品")
+                    window.location.href="index.html"
+                }
+
+                cart_list.forEach(async (item, index) => {
+
+                    $.ajax({
+                        url: '/products/' + item.product_id,
+                        method: 'GET',
+                        dataType: 'json',
+                        success: (data) => {
+                            item.title = data.data.product_name;
+                            item.img = data.data.image_1;
+                            item.quantity = Number(item.quantity)
+                            item.price = data.data.price
+                            this.total += item.price * item.quantity
+                            this.cart_list.push(item)
+                        },
+                        error: (xhr) => {
+                            console.error(xhr.responseText)
+                        }
+                    })
+
+                });
+            },
+            methods: {
+                formatMoney(value) {
+                    if (!value && value !== 0) return '';
+                    return Number(value).toLocaleString();
+                },
+                minus(key) {
+
+                    if (this.cart_list[key].quantity > 1) {
+                        this.cart_list[key].quantity = this.cart_list[key].quantity - 1
+                        this.total = this.list_total();
+                        this.cart_edit(this.cart_list[key].product_id, this.cart_list[key].quantity)
+                    }
+                },
+                plus(key) {
+
+                    if (this.cart_list[key].quantity) {
+                        this.cart_list[key].quantity = this.cart_list[key].quantity + 1;
+                        this.total = this.list_total();
+                        this.cart_edit(this.cart_list[key].product_id, this.cart_list[key].quantity)
+                    }
+                },
+                del(key) {
+                    const uid = window.getCookie('u_id');
+                    const cart_id = `cart_${uid}`;
+                    let cart = JSON.parse(localStorage.getItem(cart_id))
+                    let product_id = this.cart_list[key].product_id
+                    let new_cart=[];
+                    cart.items = cart.items.filter(item => item.product_id !== product_id);
+                    console.log(cart)
+                    localStorage.setItem(cart_id, JSON.stringify({
+                        user_id: uid,
+                        items: cart.items 
+                    }));
+
+
+                  
+                    this.cart_list.splice(key, 1);
+                    this.total = this.list_total();
+
+                    
+                },
+                list_total() {
+                    let total = 0;
+                    this.cart_list.forEach((item, index) => {
+                        total += item.quantity * item.price;
+                    });
+                    return total;
+                },
+                cart_edit(id, num) {
+                    const uid = window.getCookie('u_id');
+                    const cart_id = `cart_${uid}`;
+                    let cart = JSON.parse(localStorage.getItem(cart_id))
+
+                    const item = cart.items.find(i => i.product_id === id);
+                    if (item) {
+                        item.quantity = num; // 已存在 → 加數量
+                    }
+                    localStorage.setItem(cart_id, JSON.stringify(cart));
+                    console.log(cart)
+                }
+            }
+        }
+
+        //產生物件，掛載至app
+        Vue.createApp(cart).mount("#cart")
+
+
+
+
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+
+</body>
+
+</html>

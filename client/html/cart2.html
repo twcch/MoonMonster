@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <title></title>
+    <meta name="Description" content="">
+    <title>配送與付款資訊</title>
+</head>
+<style>
+    .loading {
+        display: none;
+        text-align: center;
+        padding: 20px;
+    }
+
+    .loading.show {
+        display: block;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    .result-box {
+        display: none;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+
+    .result-box.success {
+        display: block;
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+    }
+
+    .result-box.error {
+        display: block;
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+    }
+</style>
+
+<body>
+
+    <div class="row mt-3 border-bottom border-dark">
+        <div class="col-md-1"></div>
+        <div class="col-md-2">
+            <a href="index.html">
+                <img class="img-fluid " src="/public/img/logo.png" style="height: 100px;">
+            </a>
+
+        </div>
+        <div class="col-md-8">
+
+
+
+            <div class="row mt-5 ms-3">
+                <div class="col-4 ">
+                    <div class="d-flex align-items-center position-relative">
+                        <div class="" style="color:white;background: #000;width: 35px; height: 35px; border-radius: 50%;
+                    display: flex;align-items: center; justify-content: center;">1</div>
+                        <div class="font-bold-black" style="background-color:white;">我的購物車</div>
+                        <div class="d-none d-md-block"
+                            style="width:100%;height: 1px;background: #000; position: absolute; right:0;z-index: -1;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-4 ">
+                    <div class="d-flex align-items-center position-relative">
+                        <div class="" style="color:white;background: #000;width: 35px; height: 35px; border-radius: 50%;
+                    display: flex;align-items: center; justify-content: center;">2</div>
+                        <div class="font-bold-black" style="background-color:white;color: #000;">配送與付款資訊</div>
+                        <div class="d-none d-md-block"
+                            style="width:100%;height: 1px;background: #CCCCCC; position: absolute; right:0;z-index: -1;">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4 ">
+                    <div class="d-flex align-items-center">
+                        <div class="" style="color:white;background: #CCCCCC;width: 35px; height: 35px; border-radius: 50%;
+                    display: flex;align-items: center; justify-content: center;">3</div>
+                        <div class="font-bold-black" style="color: #CCCCCC;">完成訂單</div>
+                    </div>
+                </div>
+
+            </div>
+
+
+
+        </div>
+
+
+
+
+    </div>
+    </div>
+    </div>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-7 ">
+                <!--foreach-->
+                <div class="row mt-3 border border-dark">
+                    <div class="col-12 border-bottom border-dark py-3 font-bold-black font-20">
+                        選擇配送方式
+                    </div>
+                    <div class="col-12">
+                        <!--
+                        <div class="form-check my-3 font-bold-black ">
+                            <input class="form-check-input border-dark" type="radio" name="shipping" id="shipping1">
+                            <label class="form-check-label  " for="shipping1">
+                                7-ELEVEN取貨
+                            </label>
+                        </div>
+                        <div class="form-check my-3 font-bold-black ">
+                            <input class="form-check-input border-dark" type="radio" name="shipping" id="shipping2">
+                            <label class="form-check-label" for="shipping2">
+                                全家取貨
+                            </label>
+                        </div>
+                    -->
+                        <div class="form-check my-3 font-bold-black ">
+                            <input class="form-check-input border-dark" type="radio" name="shipping" id="shipping3"
+                                checked>
+                            <label class="form-check-label" for="shipping3">
+                                宅配(台灣地區)
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="row mt-3 border border-dark">
+                    <div class="col-12 border-bottom border-dark py-3 font-bold-black font-20">
+                        訂購人資料
+                    </div>
+                    <div class="col-12 font-bold-black">
+                        <div class="row my-3">
+                            <div class="col-md-2">姓名</div>
+                            <div class="col-md-2" id="order_name"></div>
+                        </div>
+                        <div class="row my-3">
+                            <div class="col-md-2">手機</div>
+                            <div class="col-md-2" id="order_phone">123456789</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-3 border border-dark">
+                    <div class="col-12 border-bottom border-dark py-3 font-bold-black font-20">
+                        收件人資料
+                    </div>
+                    <div class="col-12 font-bold-black">
+                        <div class="row my-3">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="receive_name" class="form-label">姓名</label>
+                                    <input type="text" class="form-control" id="receive_name">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="receive_tel" class="form-label  ">電話</label>
+                                    <input type="text" class="form-control " id="receive_tel">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="receive_phone" class="form-label">手機</label>
+                                    <input type="text" class="form-control" id="receive_phone">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="receive_mail" class="form-label">e-mail</label>
+                                    <input type="text" class="form-control" id="receive_mail">
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="receive_address" class="form-label">地址</label>
+                                    <input type="text" class="form-control" id="receive_address">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="row mt-3 border border-dark">
+                    <div class="col-12 border-bottom border-dark py-3 font-bold-black font-20">
+                        付款方式
+                    </div>
+                    <div class="col-12 font-bold-black">
+                        <div class="form-check my-3 font-bold-black ">
+                            <input class="form-check-input border-dark" type="radio" name="pay_type" id="pay_type"
+                                checked>
+                            <label class="form-check-label  " for="pay_type">
+                                綠界支付
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <div></div>
+
+
+            </div>
+            <div class="col-1"></div>
+            <div class="col-md-4 ">
+                <div class=" mt-4 border border-dark rounded font-bold-black">
+                    <div class="row">
+                        <div class="col-md-4  mt-3  font-20">商品總價</div>
+                        <div id="pd_price" class="col-md-4  text-end ms-auto mt-3  font-20"></div>
+                        <input type="hidden" id="pd_price_val">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4  mt-3  font-20">運費</div>
+                        <div id="shipping_bill" class="col-md-4  text-end ms-auto mt-3  font-20"></div>
+                        <input type="hidden" id="shipping_bill_val">
+                    </div>
+                    <hr>
+                    <div class="row ">
+                        <div class="col-md-4  mt-3  font-20">結帳金額</div>
+                        <div id="total" class="col-md-4  text-end ms-auto mt-3  font-20 price"></div>
+                        <input type="hidden" id="total_val">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12 text-center ">
+                            <a href="javascript:void(0)" class="border-0 btn btn-orange my-3" style="width: 80%;"
+                                onclick="checkOut()">確認結帳</a>
+                        </div>
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="overlay d-none">
+        <div class="w-25 p-center">
+            <!-- Loading -->
+            <div class="" id="">
+                <div class="spinner"></div>
+                <p>正在建立訂單...</p>
+            </div>
+
+            <!-- 結果顯示 -->
+            <div class="result-box" id="result-box"></div>
+        </div>
+    </div>
+    </div>
+
+
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+        function formatMoney(value) {
+            if (!value && value !== 0) return '';
+            return Number(value).toLocaleString();
+        }
+        const items = [];
+        let order_name = ""
+        let order_phone = ""
+        const loginStatus = window.getCookie("login");
+        const uid = window.getCookie('u_id');
+
+
+        
+        if (loginStatus == "1") {
+
+            $.ajax({
+                url: 'users/' + uid + '/',
+                method: 'GET',
+                contentType: 'application/json',  // 送 JSON
+                dataType: 'json',
+                success: function (data) {
+                    if (data.message == 'User found') {
+                        order_name = data.data.last_name + data.data.first_name;
+                        order_phone = data.data.phone_number
+
+                        $("#order_name").text(order_name)
+                        $("#order_phone").text(order_phone)
+
+
+
+                    }
+                },
+                error: function (xhr, status, err) {
+                    console.error('錯誤：', xhr.responseText);
+
+                }
+            });
+
+            //計算總金額
+            const cart_id = `cart_${uid}`;
+            const cart_list = JSON.parse(localStorage.getItem(cart_id)).items
+
+            async function calcPrice() {
+                let pd_price = 0
+
+                for (const item of cart_list) {
+                    const data = await $.ajax({
+                        url: '/products/' + item.product_id,
+                        method: 'GET',
+                        dataType: 'json'
+                    })
+
+                    item.quantity = Number(item.quantity)
+                    item.price = data.data.price
+                    item.name = data.data.product_name
+                    pd_price += item.price * item.quantity
+
+                    items.push({
+                        "product_id": item.product_id,
+                        "product_name": item.name,
+                        "quantity": item.quantity,
+                        "price": item.price
+                    });
+                }
+                $("#pd_price_val").val(pd_price)
+                $("#pd_price").text("$" + formatMoney(pd_price))
+
+                const fee = await $.ajax({
+                    url: '/site-settings',
+                    method: 'GET',
+                    dataType: 'json'
+                })
+        
+                $("#shipping_bill_val").val(fee.data.g_shipping_fee)
+                $("#shipping_bill").text("$" + formatMoney(fee.data.g_shipping_fee))
+
+
+                let total = Number(fee.data.g_shipping_fee) + Number(pd_price)
+                $("#total_val").val(total)
+                $("#total").text("$" + formatMoney(total))
+
+            }
+            calcPrice()
+        }
+
+        // 顯示結果
+        function showResult(success, message) {
+            const resultBox = document.getElementById('result-box');
+            resultBox.className = 'result-box ' + (success ? 'success' : 'error');
+            resultBox.textContent = message;
+        }
+
+        function checkOut() {
+            let name = $("#receive_name").val();
+            let phone = $("#receive_phone").val();
+            let email = $("#receive_email").val();
+            let address = $("#receive_address").val();
+            if (name == "" || phone == "" || email == "" || address == "") {
+                alert("收件人資料不可空白")
+                return
+            }
+
+            let amount = Number($("#total_val").val());
+            let cart_id = `cart_${uid}`;
+            let cart_list = JSON.parse(localStorage.getItem(cart_id)).items
+            let total_val = $("#total_val").val();
+            $.ajax({
+                url: '/payment/order/',
+                method: 'POST',
+                contentType: 'application/json',  // 送 JSON
+                data: JSON.stringify({
+                    "user_id": uid,
+                    "amount": amount,
+                    "item_name": "購物車商品",  // 選填，預設為 "Order Payment"
+                    "items": items,
+                    "name": name,
+                    "phone": phone,
+                    "email": email,
+                    "address": address
+                }),
+                dataType: 'json',
+                success: function (data) {
+                    //console.log('成功：', data);
+                    $(".overlay").removeClass("d-none")
+                    if (data.success) {
+                        showResult(true, `訂單建立成功！訂單編號: ${data.data.order_id}，即將跳轉至綠界付款頁面...`);
+                        //清空購物車cookie
+                        const cart_id = `cart_${uid}`;
+                        let cart = JSON.parse(localStorage.getItem(cart_id))
+                        cart.items = [];
+                        localStorage.setItem(cart_id, JSON.stringify(cart));
+                        //跳轉綠界
+                        setTimeout(() => {
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = data.data.ecpay_form.action;
+
+                            for (const [key, value] of Object.entries(data.data.ecpay_form.params)) {
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = key;
+                                input.value = value;
+                                form.appendChild(input);
+                            }
+
+                            document.body.appendChild(form);
+                            form.submit();
+                        }, 1500);
+                    } else {
+                        showResult(false, data.error || '儲值失敗');
+                    }
+                },
+                error: function (xhr, status, err) {
+                    console.error('錯誤：', xhr.responseText);
+                }
+            });
+        }
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+
+</body>
+
+</html>

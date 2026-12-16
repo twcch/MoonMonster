@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet">
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+
+    <title>會員中心-消費紀錄</title>
+</head>
+
+<body class="body-flex">
+    <div id="common">
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+    <div class="mt-3 px-5 container " style="height:150px;"></div>
+    {% verbatim %}
+    <section id="forget">
+        <div class="row">
+            <div id="member" class="col-lg-3">
+                <menu-section></menu-section>
+            </div>
+            <div class="col-lg-9">
+                <div class="container" id="member_consume" v-cloak>
+                    <h2 class="font-bold-black ">消費紀錄</h2>
+                    <hr>
+                    <div class="row border-bottom font-bold-black font-20 text-center">
+                        <div v-for="(item,key) in consumes_types"
+                            :class="current_type==item?'border-bottom-blue-light' : ''" class="col-md-1 col-4"
+                            style="cursor: pointer;" @click="type_change(item)">
+                            {{item}}
+                        </div>
+                    </div>
+                    <table class="table">
+                        <tr v-for="item in type_filter" class="font-bold-black">
+                            <td class="py-4" :class="item.type == 'topup' ? 'color_3' : ''">
+                                <span v-if="item.type == 1">{{ item.coin }}</span>
+                                <span v-else>{{ item.coin }}</span>
+                            </td>
+                            <td class="py-4" width="70%">{{ item.description }}</td>
+                            <td class="text-end">{{ item.date }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endverbatim %}
+
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script>
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+        const current_member_page = 2;
+
+
+        const member_consume = {
+            data() {
+                return {
+                    consumes: [],
+                    consumes_types: ["全部", "購買", "使用"],
+                    current_type: "全部",
+                }
+            },
+            mounted() {
+                const topupReq = $.ajax({
+                    url: '/users/1/topup-records/',
+                    method: 'GET',
+                    dataType: 'json'
+                })
+
+                const consumeReq = $.ajax({
+                    url: '/users/1/coin-consumption/',
+                    method: 'GET',
+                    dataType: 'json'
+                })
+
+                Promise.all([topupReq, consumeReq]).then(([topupRes, consumeRes]) => {
+
+                    topupRes.data.forEach(item => {
+                        this.consumes.push({
+                            type: item.transaction_type,
+                            coin: '+' + this.formatMoney(item.amount),
+                            description: item.description,
+                            dateRaw: item.created_at,          // ✅ 原始時間
+                            date: this.formatTime(item.created_at)
+                        })
+                    })
+
+                    consumeRes.data.forEach(item => {
+                        this.consumes.push({
+                            type: item.transaction_type,
+                            coin: this.formatMoney(item.amount),
+                            description: item.description,
+                            dateRaw: item.created_at,
+                            date: this.formatTime(item.created_at)
+                        })
+                    })
+
+                    // ✅ 所有資料都齊了再排
+                    this.consumes.sort((a, b) =>
+                        new Date(b.dateRaw) - new Date(a.dateRaw)
+                    )
+                })
+
+
+
+            },
+            methods: {
+                type_change(type) {
+                    this.current_type = type
+                },
+                formatMoney(value) {
+                    if (!value && value !== 0) return '';
+                    return Number(value).toLocaleString();
+                },
+                formatTime(time) {
+                    const d = new Date(time)
+                    const pad = n => String(n).padStart(2, '0')
+
+                    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}
+            ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+                }
+            },
+            computed: {
+                // 計算屬性先篩選好
+                type_filter() {
+                    if (this.current_type === "全部") {
+                        return this.consumes
+                    } else if (this.current_type == "購買") {
+                        return this.consumes.filter(
+                            (p) => p.type === 'topup'
+                        );
+                    } else {
+                        return this.consumes.filter(
+                            (p) => p.type === 'lottery'
+                        );
+                    }
+                },
+
+            }
+        }
+
+        Vue.createApp(member_consume).mount("#member_consume");
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>

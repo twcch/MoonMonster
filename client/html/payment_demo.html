@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代幣儲值測試頁面</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .quick-amounts {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quick-btn {
+            padding: 12px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .quick-btn.selected {
+            background: #667eea;
+            color: white;
+        }
+
+        .price-display {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .price-label {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .price-value {
+            color: #333;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .price-value span {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .info-box {
+            background: #e8f4fd;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+        }
+
+        .info-box p {
+            color: #1565C0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .user-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .user-info .label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-info .value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .test-controls {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .test-controls h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .test-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .test-input input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .test-input button {
+            padding: 10px 20px;
+            background: #ffc107;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .coin-icon {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            border-radius: 50%;
+            vertical-align: middle;
+            margin-right: 5px;
+            box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-box {
+            display: none;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .result-box.success {
+            display: block;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .result-box.error {
+            display: block;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1><span class="coin-icon"></span> 代幣儲值</h1>
+            <p class="subtitle">WishBox 代幣儲值系統測試頁面</p>
+
+            <!-- 測試用控制面板 -->
+            <div class="test-controls">
+                <h3>🔧 測試設定（模擬登入）</h3>
+                <div class="test-input">
+                    <input type="number" id="test-user-id" placeholder="輸入 User ID" value="1">
+                    <button onclick="setTestUser()">設定</button>
+                </div>
+                <p style="font-size: 12px; color: #856404;">設定後會模擬該用戶登入狀態</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <!-- 用戶資訊 -->
+            <div class="user-info">
+                <div>
+                    <div class="label">目前用戶 ID</div>
+                    <div class="value" id="current-user">未登入</div>
+                </div>
+                <div>
+                    <div class="label">目前代幣</div>
+                    <div class="value" id="current-coins">-</div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p>💡 儲值比例：<strong>1 代幣 = 1 新台幣</strong><br>
+                儲值完成後，代幣將立即加入您的帳戶。</p>
+            </div>
+
+            <!-- 快速選擇金額 -->
+            <label>快速選擇</label>
+            <div class="quick-amounts">
+                <button class="quick-btn" onclick="selectAmount(100)">100 代幣</button>
+                <button class="quick-btn" onclick="selectAmount(300)">300 代幣</button>
+                <button class="quick-btn" onclick="selectAmount(500)">500 代幣</button>
+                <button class="quick-btn" onclick="selectAmount(1000)">1,000 代幣</button>
+                <button class="quick-btn" onclick="selectAmount(2000)">2,000 代幣</button>
+                <button class="quick-btn" onclick="selectAmount(5000)">5,000 代幣</button>
+            </div>
+
+            <!-- 自訂金額 -->
+            <div class="form-group">
+                <label for="coin-amount">或輸入自訂數量</label>
+                <input type="number" id="coin-amount" min="1" max="100000" placeholder="輸入代幣數量" oninput="updatePrice()">
+            </div>
+
+            <!-- 金額顯示 -->
+            <div class="price-display">
+                <div class="price-label">應付金額</div>
+                <div class="price-value">NT$ <span id="total-price">0</span></div>
+            </div>
+
+            <!-- 提交按鈕 -->
+            <button class="submit-btn" id="submit-btn" onclick="topupCoin()" disabled>
+                前往付款
+            </button>
+
+            <!-- Loading -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在建立訂單...</p>
+            </div>
+
+            <!-- 結果顯示 -->
+            <div class="result-box" id="result-box"></div>
+        </div>
+    </div>
+
+    <script>
+        // Cookie 操作
+        function setCookie(name, value, days) {
+            const expires = new Date();
+            expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+            document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
+        }
+
+        function getCookie(name) {
+            const nameEQ = name + "=";
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i];
+                while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+                if (c.indexOf(nameEQ) === 0) return c.substring(nameEQ.length, c.length);
+            }
+            return null;
+        }
+
+        // 設定測試用戶
+        function setTestUser() {
+            const userId = document.getElementById('test-user-id').value;
+            if (userId) {
+                setCookie('u_id', userId, 1);
+                updateUserDisplay();
+                alert(`已設定測試用戶 ID: ${userId}`);
+            }
+        }
+
+        // 更新用戶顯示
+        function updateUserDisplay() {
+            const uid = getCookie('u_id');
+            document.getElementById('current-user').textContent = uid || '未登入';
+            
+            if (uid) {
+                document.getElementById('current-coins').textContent = '查詢中...';
+                
+                $.ajax({
+                    url: `/users/${uid}/`,
+                    method: 'GET',
+                    success: function(data) {
+                        if (data.success == 200 && data.data) {
+                            document.getElementById('current-coins').textContent = 
+                                (data.data.point || 0) + ' 代幣';
+                        }
+                    },
+                    error: function() {
+                        document.getElementById('current-coins').textContent = '-';
+                    }
+                });
+            } else {
+                document.getElementById('current-coins').textContent = '-';
+            }
+        }
+
+        // 選擇快速金額
+        function selectAmount(amount) {
+            document.getElementById('coin-amount').value = amount;
+            updatePrice();
+            
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+        }
+
+        // 更新價格顯示
+        function updatePrice() {
+            const amount = parseInt(document.getElementById('coin-amount').value) || 0;
+            document.getElementById('total-price').textContent = amount.toLocaleString();
+            document.getElementById('submit-btn').disabled = amount <= 0;
+            
+            if (!event || event.type === 'input') {
+                document.querySelectorAll('.quick-btn').forEach(btn => {
+                    btn.classList.remove('selected');
+                });
+            }
+        }
+
+        // 顯示結果
+        function showResult(success, message) {
+            const resultBox = document.getElementById('result-box');
+            resultBox.className = 'result-box ' + (success ? 'success' : 'error');
+            resultBox.textContent = message;
+        }
+
+        // 代幣儲值
+        function topupCoin() {
+            const uid = getCookie('u_id');
+            if (!uid) {
+                alert("請先設定測試用戶 ID");
+                return;
+            }
+
+            const amount = parseInt(document.getElementById('coin-amount').value);
+            if (!amount || amount <= 0) {
+                alert("請輸入有效的代幣數量");
+                return;
+            }
+
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('submit-btn').disabled = true;
+            document.getElementById('result-box').className = 'result-box';
+
+            $.ajax({
+                url: '/payment/topup/',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    user_id: parseInt(uid),
+                    coin_amount: amount
+                }),
+                dataType: 'json',
+                success: function(data) {
+                    document.getElementById('loading').classList.remove('show');
+                    
+                    if (data.success) {
+                        showResult(true, `訂單建立成功！訂單編號: ${data.data.order_id}，即將跳轉至綠界付款頁面...`);
+                        
+                        setTimeout(() => {
+                            const form = document.createElement('form');
+                            form.method = 'POST';
+                            form.action = data.data.ecpay_form.action;
+                            
+                            for (const [key, value] of Object.entries(data.data.ecpay_form.params)) {
+                                const input = document.createElement('input');
+                                input.type = 'hidden';
+                                input.name = key;
+                                input.value = value;
+                                form.appendChild(input);
+                            }
+                            
+                            document.body.appendChild(form);
+                            form.submit();
+                        }, 1500);
+                    } else {
+                        showResult(false, data.error || '儲值失敗');
+                        document.getElementById('submit-btn').disabled = false;
+                    }
+                },
+                error: function(xhr) {
+                    document.getElementById('loading').classList.remove('show');
+                    document.getElementById('submit-btn').disabled = false;
+                    
+                    let errorMsg = '儲值請求失敗';
+                    try {
+                        const resp = JSON.parse(xhr.responseText);
+                        errorMsg = resp.error || errorMsg;
+                    } catch (e) {}
+                    
+                    showResult(false, errorMsg);
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            updateUserDisplay();
+        });
+    </script>
+</body>
+</html>

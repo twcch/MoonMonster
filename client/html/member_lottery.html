@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet">
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+
+    <title>會員中心-獲獎紀錄</title>
+</head>
+<style>
+    .lottery-card {
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        background: #fff;
+    }
+    
+    .lottery-card:hover {
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .status-pending {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    
+    .status-processing {
+        color: #ffc107;
+        font-weight: bold;
+    }
+    
+    .status-shipped {
+        color: #28a745;
+        font-weight: bold;
+    }
+    
+    .empty-message {
+        text-align: center;
+        padding: 50px;
+        color: #999;
+    }
+    
+    .tab-item {
+        cursor: pointer;
+    }
+    
+    .tab-item.active {
+        border-bottom: 3px solid #0ABFD2;
+        color: #0ABFD2;
+    }
+    
+    .redeem-btn {
+        background: #0ABFD2;
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    
+    .redeem-btn:hover {
+        background: #099fb0;
+    }
+    
+    .redeem-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1050;
+    }
+    
+    .modal-overlay.show {
+        display: flex;
+    }
+    
+    .modal-content-custom {
+        background: white;
+        border-radius: 16px;
+        padding: 30px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+    
+    .modal-header-custom {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .modal-header-custom h3 {
+        margin: 0;
+        font-weight: bold;
+    }
+    
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #999;
+    }
+    
+    .close-btn:hover {
+        color: #333;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #0ABFD2;
+    }
+    
+    .modal-footer-custom {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+    
+    .btn-cancel {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    
+    .btn-clear {
+        background: #ffc107;
+        color: #333;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    
+    .btn-confirm {
+        background: #0ABFD2;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    
+    .btn-confirm:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+    }
+    
+    .prize-summary {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+    
+    .prize-summary h5 {
+        margin: 0 0 10px 0;
+        font-weight: bold;
+    }
+    
+    .prize-summary ul {
+        margin: 0;
+        padding-left: 20px;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+    
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.8);
+        display: none;
+        justify-content: center;
+        align-items: center;
+        z-index: 1100;
+    }
+    
+    .loading-overlay.show {
+        display: flex;
+    }
+</style>
+
+<body class="body-flex">
+    <div id="common">
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+    <div class="mt-3 px-5 container " style="height:150px;"></div>
+
+    <section id="forget">
+        <div class="row">
+            <div id="member" class="col-lg-3">
+                <menu-section></menu-section>
+            </div>
+            <div class="col-lg-8">
+                <div class="container">
+                    <h2 class="font-bold-black ">獲獎紀錄</h2>
+                    <hr>
+                    
+                    <!-- 分頁標籤 -->
+                    <div class="row border-bottom font-bold-black font-20 text-center mb-5">
+                        <div class="col-md-2 col-3 pb-2 tab-item active" data-tab="pending" onclick="changeTab('pending', this)">
+                            尚未兌換
+                        </div>
+                        <div class="col-md-2 col-3 pb-2 tab-item" data-tab="redeemed" onclick="changeTab('redeemed', this)">
+                            已兌換
+                        </div>
+                    </div>
+
+                    <!-- 兌換獎品按鈕區域 -->
+                    <div id="redeem_btn_area" class="text-center mb-4" style="display: none;">
+                        <button class="redeem-btn" onclick="openRedeemModal()">
+                            <i class="bi bi-gift me-2"></i>兌換獎品
+                        </button>
+                        <p class="mt-2 text-muted">將所有未兌換的獎品一次兌換出貨</p>
+                    </div>
+
+                    <!-- 獲獎紀錄列表容器 -->
+                    <div id="lottery_list">
+                        <div class="text-center py-5">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">載入中...</span>
+                            </div>
+                            <p class="mt-3 text-muted">載入獲獎紀錄中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 兌換視窗 -->
+    <div class="modal-overlay" id="redeemModal">
+        <div class="modal-content-custom">
+            <div class="modal-header-custom">
+                <h3><i class="bi bi-gift me-2"></i>兌換獎品</h3>
+                <button class="close-btn" onclick="closeRedeemModal()">&times;</button>
+            </div>
+            
+            <!-- 獎品清單摘要 -->
+            <div class="prize-summary">
+                <h5>即將兌換的獎品 (<span id="prize_count">0</span> 件)</h5>
+                <ul id="prize_list"></ul>
+            </div>
+            
+            <!-- 收件人表單 -->
+            <div class="form-group">
+                <label for="redeem_name">收件人姓名 <span class="text-danger">*</span></label>
+                <input type="text" id="redeem_name" placeholder="請輸入收件人姓名">
+            </div>
+            
+            <div class="form-group">
+                <label for="redeem_phone">收件人電話 <span class="text-danger">*</span></label>
+                <input type="text" id="redeem_phone" placeholder="請輸入收件人電話">
+            </div>
+            
+            <div class="form-group">
+                <label for="redeem_email">收件人電子郵件 <span class="text-danger">*</span></label>
+                <input type="email" id="redeem_email" placeholder="請輸入收件人電子郵件">
+            </div>
+            
+            <div class="form-group">
+                <label for="redeem_address">收件人地址 <span class="text-danger">*</span></label>
+                <input type="text" id="redeem_address" placeholder="請輸入收件人地址">
+            </div>
+            
+            <div class="modal-footer-custom">
+                <button class="btn-cancel" onclick="closeRedeemModal()">關閉</button>
+                <button class="btn-clear" onclick="clearRedeemForm()">清空</button>
+                <button class="btn-confirm" id="confirm_redeem_btn" onclick="confirmRedeem()">確認兌換</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading 遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">處理中...</span>
+            </div>
+            <p class="mt-3 font-bold-black">正在處理兌換，請稍候...</p>
+        </div>
+    </div>
+
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script>
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+    
+    <script>
+        const current_member_page = 5;
+        
+        // 檢查登入狀態
+        const uid = window.getCookie('u_id');
+        if (!uid) {
+            alert("請先登入");
+            window.location.href = "login.html";
+        }
+        
+        // 儲存所有紀錄
+        let allRecords = [];
+        let currentTab = 'pending';
+        
+        // 格式化日期
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}/${month}/${day} ${hours}:${minutes}`;
+        }
+        
+        // 取得狀態樣式
+        function getStatusClass(status) {
+            switch (status) {
+                case 'pending':
+                    return 'status-pending';
+                case 'processing':
+                    return 'status-processing';
+                case 'shipped':
+                    return 'status-shipped';
+                default:
+                    return '';
+            }
+        }
+        
+        // 切換分頁
+        function changeTab(tab, element) {
+            currentTab = tab;
+            
+            // 更新分頁樣式
+            $('.tab-item').removeClass('active');
+            $(element).addClass('active');
+            
+            // 重新渲染列表
+            renderRecords();
+        }
+        
+        // 篩選紀錄
+        function filterRecords() {
+            if (currentTab === 'pending') {
+                // 尚未兌換 = pending
+                return allRecords.filter(item => item.status === 'pending');
+            } else {
+                // 已兌換 = processing 或 shipped
+                return allRecords.filter(item => item.status === 'processing' || item.status === 'shipped');
+            }
+        }
+        
+        // 取得待兌換的紀錄
+        function getPendingRecords() {
+            return allRecords.filter(item => item.status === 'pending');
+        }
+        
+        // 渲染紀錄列表
+        function renderRecords() {
+            const records = filterRecords();
+            const pendingRecords = getPendingRecords();
+            
+            // 顯示/隱藏兌換按鈕
+            if (currentTab === 'pending' && pendingRecords.length > 0) {
+                $('#redeem_btn_area').show();
+            } else {
+                $('#redeem_btn_area').hide();
+            }
+            
+            if (records.length === 0) {
+                const tabName = currentTab === 'pending' ? '尚未兌換' : '已兌換';
+                $('#lottery_list').html(`
+                    <div class="empty-message">
+                        <i class="bi bi-gift" style="font-size: 48px;"></i>
+                        <p class="mt-3 font-20">目前沒有${tabName}的紀錄</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '';
+            records.forEach(item => {
+                const productImage = item.product_image 
+                    ? `<img class="img-fluid rounded" src="${item.product_image}" style="max-width: 150px; max-height: 150px;">`
+                    : `<div class="text-muted"><i class="bi bi-image" style="font-size: 48px;"></i></div>`;
+                
+                html += `
+                    <div class="lottery-card">
+                        <div class="row">
+                            <div class="col-12 bg-gray p-2 rounded mb-3">
+                                <span class="font-bold-black font-18">${formatDate(item.created_at)}</span>
+                            </div>
+                            <div class="col-md-8">
+                                <h4 class="font-bold-black">${item.prize_name}</h4>
+                                <table class="table table-borderless font-bold-black">
+                                    <tr>
+                                        <td style="width: 100px;">商品名稱</td>
+                                        <td>${item.product_name}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>獎項編號</td>
+                                        <td>${item.prize_key}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>狀態</td>
+                                        <td class="${getStatusClass(item.status)}">${item.status_display}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>紀錄編號</td>
+                                        <td>#${item.id}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-4 text-center d-flex align-items-center justify-content-center">
+                                ${productImage}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            $('#lottery_list').html(html);
+        }
+        
+        // 開啟兌換視窗
+        function openRedeemModal() {
+            const pendingRecords = getPendingRecords();
+            
+            if (pendingRecords.length === 0) {
+                alert('沒有可兌換的獎品');
+                return;
+            }
+            
+            // 更新獎品清單
+            $('#prize_count').text(pendingRecords.length);
+            let prizeListHtml = '';
+            pendingRecords.forEach(item => {
+                prizeListHtml += `<li>${item.prize_name} (${item.product_name})</li>`;
+            });
+            $('#prize_list').html(prizeListHtml);
+            
+            // 預填使用者資料
+            $.ajax({
+                url: `/users/${uid}/`,
+                method: 'GET',
+                dataType: 'json',
+                success: (data) => {
+                    if (data.success === 200 && data.data) {
+                        const user = data.data;
+                        $('#redeem_name').val((user.first_name || '') + (user.last_name || ''));
+                        $('#redeem_phone').val(user.phone_number || '');
+                        $('#redeem_email').val(user.email || '');
+                        $('#redeem_address').val(user.address || '');
+                    }
+                }
+            });
+            
+            $('#redeemModal').addClass('show');
+        }
+        
+        // 關閉兌換視窗
+        function closeRedeemModal() {
+            $('#redeemModal').removeClass('show');
+        }
+        
+        // 清空表單
+        function clearRedeemForm() {
+            $('#redeem_name').val('');
+            $('#redeem_phone').val('');
+            $('#redeem_email').val('');
+            $('#redeem_address').val('');
+        }
+        
+        // 驗證 Email 格式
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+        
+        // 驗證手機號碼格式
+        function validatePhone(phone) {
+            const re = /^09\d{8}$/;
+            return re.test(phone);
+        }
+        
+        // 確認兌換
+        function confirmRedeem() {
+            const name = $('#redeem_name').val().trim();
+            const phone = $('#redeem_phone').val().trim();
+            const email = $('#redeem_email').val().trim();
+            const address = $('#redeem_address').val().trim();
+            
+            // 驗證必填欄位
+            if (!name) {
+                alert('請輸入收件人姓名');
+                return;
+            }
+            if (!phone) {
+                alert('請輸入收件人電話');
+                return;
+            }
+            if (!validatePhone(phone)) {
+                alert('手機號碼格式不正確（需為09開頭的10碼數字）');
+                return;
+            }
+            if (!email) {
+                alert('請輸入收件人電子郵件');
+                return;
+            }
+            if (!validateEmail(email)) {
+                alert('電子郵件格式不正確');
+                return;
+            }
+            if (!address) {
+                alert('請輸入收件人地址');
+                return;
+            }
+            
+            const pendingRecords = getPendingRecords();
+            if (pendingRecords.length === 0) {
+                alert('沒有可兌換的獎品');
+                return;
+            }
+            
+            // 確認兌換
+            if (!confirm(`確定要兌換 ${pendingRecords.length} 件獎品嗎？`)) {
+                return;
+            }
+            
+            // 顯示 loading
+            $('#loadingOverlay').addClass('show');
+            $('#confirm_redeem_btn').prop('disabled', true);
+            
+            // 取得待兌換的紀錄 ID
+            const recordIds = pendingRecords.map(item => item.id);
+            
+            // 呼叫兌換 API
+            $.ajax({
+                url: '/users/redeem-lottery/',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    user_id: uid,
+                    record_ids: recordIds,
+                    name: name,
+                    phone: phone,
+                    email: email,
+                    address: address
+                }),
+                dataType: 'json',
+                success: (data) => {
+                    $('#loadingOverlay').removeClass('show');
+                    $('#confirm_redeem_btn').prop('disabled', false);
+                    
+                    if (data.success === 200) {
+                        alert('兌換成功！我們將盡快為您出貨。');
+                        closeRedeemModal();
+                        // 重新載入紀錄
+                        loadLotteryRecords();
+                    } else {
+                        alert('兌換失敗：' + (data.error || '未知錯誤'));
+                    }
+                },
+                error: (xhr) => {
+                    $('#loadingOverlay').removeClass('show');
+                    $('#confirm_redeem_btn').prop('disabled', false);
+                    
+                    let errorMsg = '兌換失敗';
+                    try {
+                        const resp = JSON.parse(xhr.responseText);
+                        errorMsg = resp.error || errorMsg;
+                    } catch (e) {}
+                    
+                    alert(errorMsg);
+                    console.error('兌換失敗：', xhr.responseText);
+                }
+            });
+        }
+        
+        // 載入獲獎紀錄
+        function loadLotteryRecords() {
+            $.ajax({
+                url: `/users/${uid}/lottery-records/`,
+                method: 'GET',
+                dataType: 'json',
+                success: (data) => {
+                    console.log('獲獎紀錄：', data);
+                    
+                    if (data.success === 200 && data.data) {
+                        allRecords = data.data;
+                        renderRecords();
+                    } else {
+                        $('#lottery_list').html('<p class="text-center text-muted">目前沒有獲獎紀錄</p>');
+                    }
+                },
+                error: (xhr) => {
+                    console.error('載入獲獎紀錄失敗：', xhr.responseText);
+                    $('#lottery_list').html('<p class="text-center text-danger">載入失敗，請重新整理頁面</p>');
+                }
+            });
+        }
+        
+        // 初始載入
+        loadLotteryRecords();
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet">
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+
+    <title>會員中心-訂單紀錄</title>
+</head>
+<style>
+    [v-cloak] {
+        display: none;
+    }
+</style>
+
+<body class="body-flex">
+    <div id="common">
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+    <div class="mt-3 px-5 container " style="height:150px;"></div>
+
+    <section id="forget">
+        <div class="row">
+            <div id="member" class="col-lg-3">
+                <menu-section></menu-section>
+            </div>
+            <div class="col-lg-8">
+                <div class="container" id="member_order" v-cloak>
+                    <h2 class="font-bold-black ">訂單紀錄</h2>
+                    <hr>
+                    <div class="row border-bottom font-bold-black font-20 text-center mb-5">
+                        {% verbatim %}
+                        <div v-for="(item,key) in order_types" :class="order_type==key?'border-bottom-blue-light' : ''"
+                            class="col-md-1 col-2 pb-2" style="cursor: pointer;" @click="change(key)">
+                            {{item}}
+                        </div>
+                        {% endverbatim %}
+                    </div>
+
+                    {% verbatim %}
+                    <div v-if="orders_filter.length > 0">
+                        <div v-for="item in orders_filter" class="row font-bold-black mb-3 border-bottom">
+                            <div class="col-12 bg-gray p-3 font-20">
+                                <h3>訂單編號:{{item.order_id}}</h3>
+
+                            </div>
+                            <div class="col-md-12 mt-3">
+
+                                <table class="table table-borderless w-50 font-bold-black">
+                                    <tr>
+                                        <td>狀態</td>
+                                        <td>{{getOrderStatus(item.order_type)}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>收件地址</td>
+                                        <td>{{item.address}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>日期</td>
+                                        <td>{{item.created_at}}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>總計</td>
+                                        <td>${{ item.total_amount}}</td>
+                                    </tr>
+                                </table>
+                                <div class="row " v-for="i in item.items">
+                                    <div class="col-md-8  font-bold-black font-20">
+                                        <p>名稱:{{i.product_name}}</p>
+                                        <p>價格:{{formatMoney(i.price)}}</p>
+                                        <p>數量:{{i.quantity}}</p>
+                                    </div>
+                                    <!--
+                                <div class="col-md-4">
+                                    <img class="img-fluid" :src="'/public/img/'+item.img" style="width: 200px">
+                                </div>
+                                -->
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div v-else>
+                        <div class="font-bold-black font-20 text-center">沒有訂單資料</div>
+                        
+                    </div>
+                    {% endverbatim %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="wrap"></div>
+    <div id="footer">
+        <footer-section></footer-section>
+    </div>
+
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script>
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+
+    <script>
+
+        const current_member_page = 3;
+
+
+        const member_order = {
+            data() {
+                return {
+                    orders: [],
+                    orders_filter: [],
+                    order_type: 1,
+                    order_types: ["", "處理中", "待收貨", "已完成", "已取消"],
+
+                }
+            }, mounted() {
+                const uid = window.getCookie('u_id');
+                if (!uid) {
+                    alert("請先登入")
+                    window.location.href = "login.html"
+                }
+                $.ajax({
+                    url: ' /orders/user/' + uid + '/',
+                    method: 'GET',
+                    dataType: 'json',
+                    success: (data) => {
+                        data.data.sort((a, b) => {
+                            return new Date(b.created_at) - new Date(a.created_at)
+                        })
+                        data.data.forEach(item => {
+
+                            item.total_amount = this.formatMoney(item.total_amount)
+                            item.created_at = this.formatTime(item.created_at)
+                            this.orders.push(item)
+
+                        });
+                        this.orders_filter = this.orders.filter(item => item.order_type == 1);
+
+
+
+                    },
+                    error: (xhr) => {
+                        console.error(xhr.responseText)
+                    }
+                })
+
+
+
+            },
+            methods: {
+                formatMoney(value) {
+                    if (!value && value !== 0) return '';
+                    return Number(value).toLocaleString();
+                },
+                change(key) {
+                    this.orders_filter = this.orders.filter(item => item.order_type == key);
+                    this.order_type = key;
+                },
+                // ✅ 新增方法來取得訂單狀態
+                getOrderStatus(type) {
+                    return this.order_types[type] || '未知狀態';
+                },
+                formatTime(time) {
+                    const d = new Date(time)
+                    const pad = n => String(n).padStart(2, '0')
+
+                    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}
+            ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
+                }
+            }
+        }
+
+        Vue.createApp(member_order).mount("#member_order");
+    </script>
+    <script src="/client/js/vue_member.js"></script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+
+</body>
+
+</html>

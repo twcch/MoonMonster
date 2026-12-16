@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/public/site/favicon.png">
+    <link rel="stylesheet" href="/client/css/bootstrap-icons-1.11.3/font/bootstrap-icons.css">
+    <!--bi 圖示庫->安裝 載點 :https://github.com/twbs/icons/releases/tag/v1.11.3-->
+    <link rel="stylesheet" href="/client/css/fontawesome-free-6.7.1/css/all.css" rel="stylesheet"><!-- icon: fa-->
+    <link rel="stylesheet" href="/client/css/bootstrap5.min.css">
+    <link rel="stylesheet" href="/client/carasol/owl.carousel.min.css">
+    <link rel="stylesheet" href="/client/css/my.css">
+    <link rel="stylesheet" href="/client/css/public_se.css">
+    <title>變更密碼</title>
+    <meta name="Description" content="">
+</head>
+<style>
+    
+</style>
+
+<body class="body-flex">
+    <div id="common" >
+        <navbar-section></navbar-section>
+        <fixed-section></fixed-section>
+    </div>
+
+
+
+    <div class="mt-3 px-5 container " style="height:150px;">
+
+    </div>
+
+
+
+    <section id="forget" >
+
+        <div class="container">
+            <div class="row ">
+                <div class="col-lg-3">
+                    <h1 class="font-bold-black mb-3">變更密碼</h1>
+                    <div class="font-bold-black">
+                        重新設定密碼後，為了您的帳戶安全，<br>
+                        所有的登入裝置將會被登出，<br>
+                        請使用新密碼重新登入一次
+                    </div>
+                    <div class="mt-5">
+                        
+                        <a  class="font-bold-black" href="member_manager.html">返回</a>
+                    </div>
+                </div>
+                <div class="col-lg-1 border-start border-dark"></div>
+                <div class="col-lg-4">
+                   
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="old_password">舊密碼</label>
+                        <input class="form-control" type="password" id="old_password" name="old_password" placeholder="請輸入舊密碼">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="password">新密碼</label>
+                        <input class="form-control" type="password" id="password" name="password" placeholder="請輸入新密碼（至少6個字元）">
+                    </div>
+                    
+                    <div>
+                        <label class="form-label font-bold-black mt-3" for="password_check">確認新密碼</label>
+                        <input class="form-control" type="password" id="password_check" name="password_check" placeholder="再次輸入新密碼">
+                    </div>
+                
+                    <button class="mt-5 text-light btn" style="background: black; width: 50%;" onclick="changePassword()">更新密碼</button>
+
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+    </section>
+   <div class="wrap"></div>
+    <div id="footer">
+        
+        <footer-section></footer-section>
+    </div>
+
+
+
+    </div>
+    <script src="/client/js/bootstrap5.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="/client/carasol/owl.carousel.min.js"></script>
+    <script src="/client/js/jquery.elevatezoom.min.js"></script><!--局部放大套件-->
+    <script src="/client/js/common.js"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="/client/js/utils.js"></script>
+    <script src="/client/js/vue_member.js"></script>
+    <script>
+        const current_member_page = 1;
+        const uid = window.getCookie("u_id");
+
+        // 檢查登入狀態
+        if (!uid) {
+            alert("請先登入");
+            window.location.href = "login.html";
+        }
+
+        // 變更密碼功能
+        function changePassword() {
+            const oldPassword = $("#old_password").val().trim();
+            const newPassword = $("#password").val().trim();
+            const newPasswordCheck = $("#password_check").val().trim();
+
+            // 驗證必填欄位
+            if (!oldPassword) {
+                alert("請輸入舊密碼");
+                return;
+            }
+
+            if (!newPassword) {
+                alert("請輸入新密碼");
+                return;
+            }
+
+            if (!newPasswordCheck) {
+                alert("請再次輸入新密碼");
+                return;
+            }
+
+            // 驗證密碼長度
+            if (newPassword.length < 6) {
+                alert("新密碼長度至少需要 6 個字元");
+                return;
+            }
+
+            // 驗證新密碼一致性
+            if (newPassword !== newPasswordCheck) {
+                alert("兩次輸入的新密碼不一致");
+                return;
+            }
+
+            // 驗證新舊密碼不同
+            if (oldPassword === newPassword) {
+                alert("新密碼不能與舊密碼相同");
+                return;
+            }
+
+            // 發送更新請求
+            $.ajax({
+                url: '/users/' + uid + '/update/',
+                method: 'PUT',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    old_password: oldPassword,
+                    new_password: newPassword
+                }),
+                dataType: 'json',
+                success: function(data) {
+                    if (data.success === 200) {
+                        alert("密碼變更成功！\n為了您的帳戶安全，請重新登入。");
+                        
+                        // 清除登入狀態
+                        window.setCookie("login", "", -1);
+                        window.setCookie("u_id", "", -1);
+                        
+                        // 跳轉到登入頁面
+                        window.location.href = "login.html";
+                    } else {
+                        alert(data.message || "密碼變更失敗");
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = "密碼變更失敗";
+                    try {
+                        const resp = JSON.parse(xhr.responseText);
+                        errorMsg = resp.error || errorMsg;
+                        
+                        // 翻譯錯誤訊息
+                        if (errorMsg.includes("Old password is incorrect")) {
+                            errorMsg = "舊密碼不正確";
+                        } else if (errorMsg.includes("Old password is required")) {
+                            errorMsg = "請輸入舊密碼";
+                        } else if (errorMsg.includes("must be at least 6 characters")) {
+                            errorMsg = "新密碼長度至少需要 6 個字元";
+                        } else if (errorMsg.includes("must be different from old password")) {
+                            errorMsg = "新密碼不能與舊密碼相同";
+                        }
+                    } catch(e) {}
+                    
+                    alert(errorMsg);
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+    </script>
+    <script src="/client/js/vue_common.js"></script>
+    <script src="/client/js/vue_footer.js"></script>
+</body>
+
+</html>
